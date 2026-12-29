@@ -67,12 +67,5 @@
     "ether/etherpad"
   ],
 
-  "advisory_ids": [
-    ["bvisible/mcp-ssh-manager", "GHSA-h8m2-qh43-84r8"],
-    ["bvisible/mcp-ssh-manager", "GHSA-3rg9-2f73-2843"],
-    ["bvisible/mcp-ssh-manager", "GHSA-5473-m7mp-jw9g"],
-    ["bvisible/mcp-ssh-manager", "GHSA-r6x9-5q4c-qqmf"]
-  ],
-
   "exclude_languages": ["Jupyter Notebook", "HTML", "CSS", "Makefile", "Dockerfile", "Procfile"]
 }
