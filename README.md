@@ -26,7 +26,34 @@
 
 <a href="https://github.com/reyyanxahmed/linkedin-profile-api"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-linkedin-profile-api-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-linkedin-profile-api-light.svg"><img alt="linkedin-profile-api: Profile URL in, structured JSON out, by calling LinkedIn&#x27;s internal endpoints directly. No browser anywhere in the stack." src="assets/card-linkedin-profile-api-dark.svg" width="49%"></picture></a> <a href="https://github.com/reyyanxahmed/SoloGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-sologpt-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-sologpt-light.svg"><img alt="SoloGPT: Ask questions of your own documents with a local LLM and Instructor embeddings. Fully offline: no data leaves the machine." src="assets/card-sologpt-dark.svg" width="49%"></picture></a>
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/advisories-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/advisories-light.svg"><img alt="16 published security advisories" src="assets/advisories-dark.svg" width="100%"></picture>
+
 </div>
+
+<details>
+<summary><sub>&nbsp;all 16 published advisories (verified links)</sub></summary>
+<br>
+
+| severity | advisory | project | summary | published |
+|---|---|---|---|---|
+| `HIGH` | [GHSA-3mq8-wwr6-jfm7](https://github.com/pdm-project/pdm/security/advisories/GHSA-3mq8-wwr6-jfm7) | `pdm-project/pdm` | Metadata cache ignores the index: what one index says about a package adds dependencies to other projects' lock files (since 2.25.0) | 2026-12-29 |
+| `HIGH` | [GHSA-f22x-f46x-q2fh](https://github.com/pdm-project/pdm/security/advisories/GHSA-f22x-f46x-q2fh) | `pdm-project/pdm` | pdm publish sends the CI's identity token to an address set in the project's pdm.toml (incomplete fix of GHSA-ch9h-xf9f-pghc) | 2026-12-29 |
+| `MEDIUM` | [GHSA-c75c-qrh9-99fm](https://github.com/authorizerdev/authorizer/security/advisories/GHSA-c75c-qrh9-99fm) | `authorizerdev/authorizer` | An authenticator app that was never confirmed still finishes a sign-in, after the owner has set up mailed codes | 2026-12-28 |
+| `MEDIUM` | [GHSA-7jhq-4vxp-8ghv](https://github.com/authorizerdev/authorizer/security/advisories/GHSA-7jhq-4vxp-8ghv) | `authorizerdev/authorizer` | /authorize ignores `resource` for access tokens in implicit and hybrid flows | 2026-12-28 |
+| `HIGH` | [GHSA-m8f7-6rx7-qc56](https://github.com/authorizerdev/authorizer/security/advisories/GHSA-m8f7-6rx7-qc56) | `authorizerdev/authorizer` | Caller-chosen `state` and `nonce` of /authorize can overwrite internal state | 2026-12-28 |
+| `HIGH` | [GHSA-pc5c-ghwv-vqfw](https://github.com/authorizerdev/authorizer/security/advisories/GHSA-pc5c-ghwv-vqfw) | `authorizerdev/authorizer` | Unescaped `nonce` lets an application rebind its authorization code to another client | 2026-12-28 |
+| `HIGH` | [GHSA-pq5g-6m96-jm92](https://github.com/authorizerdev/authorizer/security/advisories/GHSA-pq5g-6m96-jm92) | `authorizerdev/authorizer` | Refreshing a token gives a self-registered application the user's browser session | 2026-12-28 |
+| `MEDIUM` | [GHSA-hh48-3ccr-j453](https://github.com/stevereiner/flexible-graphrag/security/advisories/GHSA-hh48-3ccr-j453) | `stevereiner/flexible-graphrag` | Turtle injection in the RDF converter: a name with a line that starts with @prefix breaks out of its literal | 2026-12-28 |
+| `MEDIUM` | [GHSA-3534-4j6w-pjx2](https://github.com/stevereiner/flexible-graphrag/security/advisories/GHSA-3534-4j6w-pjx2) | `stevereiner/flexible-graphrag` | Neptune RDF adapter: a name that contains {\| stops its document from being stored or adds a triple of its own | 2026-12-28 |
+| `MEDIUM` | [GHSA-cmjw-x749-g6w7](https://github.com/stevereiner/flexible-graphrag/security/advisories/GHSA-cmjw-x749-g6w7) | `stevereiner/flexible-graphrag` | SQL injection through relationship types and property names from ingested documents in the LlamaIndex ArcadeDB store | 2026-12-28 |
+| `HIGH` | [GHSA-9chr-p9rw-f6j4](https://github.com/copier-org/copier/security/advisories/GHSA-9chr-p9rw-f6j4) | `copier-org/copier` | Arbitrary code execution via submodule clean filters in untrusted local Git templates | 2026-12-27 |
+| `LOW` | [GHSA-r6x9-5q4c-qqmf](https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-r6x9-5q4c-qqmf) | `bvisible/mcp-ssh-manager` | Three names are read as something else by the program they go to: a script by the mongo shell, a test by find, an option by tar | 2026-12-26 |
+| `MEDIUM` | [GHSA-5473-m7mp-jw9g](https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-5473-m7mp-jw9g) | `bvisible/mcp-ssh-manager` | ssh_sync: with the rsync of macOS, or GNU rsync before 3.2.4, the remote path is read by the shell of the target | 2026-12-26 |
+| `HIGH` | [GHSA-3rg9-2f73-2843](https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-3rg9-2f73-2843) | `bvisible/mcp-ssh-manager` | On an account whose login shell is fish, a quoted value or a checked command can run another command, also on readonly and restricted servers | 2026-12-26 |
+| `HIGH` | [GHSA-h8m2-qh43-84r8](https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-h8m2-qh43-84r8) | `bvisible/mcp-ssh-manager` | ssh_db_query (MongoDB): a regular expression in the filter can hide code that the mongo shell runs, also on readonly and restricted servers | 2026-12-26 |
+| `MEDIUM` | [GHSA-rfcv-gj96-cvwx](https://github.com/ether/etherpad/security/advisories/GHSA-rfcv-gj96-cvwx) | `ether/etherpad` | Open pad connections keep receiving group-pad text and chat after access is withdrawn | 2026-12-25 |
+
+</details>
 
 <details>
 <summary><sub>&nbsp;more repositories</sub></summary>

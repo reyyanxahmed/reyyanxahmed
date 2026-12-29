@@ -187,6 +187,86 @@ def wrap(text: str, font: Font, size: float, width: float, wght: int = 400) -> l
     return lines
 
 
+def truncate(text: str, font: Font, size: float, max_width: float, wght: int = 400) -> str:
+    text = re.sub(r"\s+", " ", text).strip()
+    if font.width(text, size, wght) <= max_width:
+        return text
+    ell = "\u2026"
+    ell_w = font.width(ell, size, wght)
+    out = text
+    while out and font.width(out, size, wght) + ell_w > max_width:
+        out = out[:-1]
+    return out.rstrip(" ,;:-") + ell
+
+
+def rest_json(path: str) -> list | dict | None:
+    req = urllib.request.Request(
+        f"https://api.github.com/{path.lstrip('/')}",
+        headers={
+            "Authorization": f"Bearer {gh_token()}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "profile-readme-build",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)
+    except Exception:
+        return None
+
+
+def fetch_advisories(login: str) -> list[dict]:
+    """Fetch published security advisories credited to login from configured public repos."""
+    found: dict[str, dict] = {}
+    target = login.lower()
+
+    def record(repo: str, d: dict, force: bool = False) -> None:
+        if not isinstance(d, dict) or d.get("state") != "published":
+            return
+        ghsa = d.get("ghsa_id")
+        if not ghsa:
+            return
+        creds = []
+        for c in d.get("credits") or []:
+            if isinstance(c, dict) and c.get("login"):
+                creds.append(c["login"].lower())
+        for c in d.get("credits_detailed") or []:
+            u = (c.get("user") or {}).get("login")
+            if u:
+                creds.append(u.lower())
+        if not force and target not in creds:
+            return
+        found[ghsa] = {
+            "repo": repo,
+            "ghsa_id": ghsa,
+            "cve_id": d.get("cve_id") or None,
+            "severity": (d.get("severity") or "medium").lower(),
+            "summary": (d.get("summary") or "").strip(),
+            "html_url": d.get("html_url") or f"https://github.com/{repo}/security/advisories/{ghsa}",
+            "published_at": d.get("published_at") or "",
+        }
+
+    for repo in CFG.get("advisory_repos", []):
+        items = rest_json(f"repos/{repo}/security-advisories?per_page=30")
+        if isinstance(items, list):
+            for d in items:
+                record(repo, d, force=False)
+
+    for repo, ghsa in CFG.get("advisory_ids", []):
+        if ghsa in found:
+            continue
+        d = rest_json(f"repos/{repo}/security-advisories/{ghsa}")
+        if isinstance(d, dict):
+            record(repo, d, force=True)
+
+    sev_rank = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+    return sorted(
+        found.values(),
+        key=lambda a: (a["published_at"], -sev_rank.get(a["severity"], 4), a["ghsa_id"]),
+        reverse=True,
+    )
+
+
 # ------------------------------------------------------------------ data ----
 def gh_token() -> str:
     for k in ("GH_TOKEN", "GITHUB_TOKEN"):
@@ -245,6 +325,7 @@ def fetch() -> dict:
         "years": {str(y): c[f"y{y}"]["contributionCalendar"]["totalContributions"] for y in years},
         "days": days,
         "last": c["last"]["contributionCalendar"],
+        "advisories": fetch_advisories(login),
     }
 
 
@@ -313,6 +394,7 @@ def derive(data: dict) -> dict:
         # a public-only token sees no private repos; say nothing rather than "0 private"
         repos_line=(f"{len(pub)} public \u00b7 {len(repos) - len(pub)} private" if len(repos) > len(pub)
                     else f"{len(pub)} public"),
+        advisories=data.get("advisories", []),
     )
 
 
@@ -759,6 +841,142 @@ def link_button(T: dict, i: int, label: str) -> str:
     return svg_doc(w, h, "".join(b), label, css)
 
 
+def advisories_panel(T: dict, D: dict) -> str:
+    advs = D["advisories"]
+    total = len(advs)
+    counts = Counter(a["severity"] for a in advs)
+    n_crit = counts.get("critical", 0)
+    n_high = counts.get("high", 0)
+    n_med = counts.get("medium", 0)
+    n_low = counts.get("low", 0)
+    n_cves = sum(1 for a in advs if a.get("cve_id"))
+    projects = sorted({a["repo"] for a in advs})
+    n_proj = len(projects)
+
+    # Show up to 8 rows in the SVG panel, highest severity first then most recent
+    sev_rank = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+    featured = sorted(advs, key=lambda a: (sev_rank.get(a["severity"], 4), -int(a["published_at"][:10].replace("-", "") or "0"), a["ghsa_id"]))[:8]
+    more = max(0, total - len(featured))
+
+    row_h = 34
+    table_top = 264
+    h = table_top + len(featured) * row_h + 46
+    css = f"""
+.arw{{animation:rise .45s {EASE} both}}
+.alg{{animation:fade .5s {EASE} both}}
+"""
+    b = [panel_frame(W, h, T, "v", "06", "security advisories",
+                     f"{total} published \u00b7 {n_proj} projects")]
+
+    # 4-column KPI strip matching telemetry proportions
+    hi_sub = f"{n_crit} critical \u00b7 {n_high} high" if n_crit else f"{n_high} high severity"
+    ml_sub = f"{n_med} medium \u00b7 {n_low} low"
+    pub_sub = f"{n_cves} cve assigned" if n_cves else "verified on github"
+    kpis = [
+        ("published", str(total), pub_sub, T["text"], None),
+        ("critical / high", str(n_crit + n_high), hi_sub, T["threat_text"] if (n_crit + n_high) else T["text"], T["threat"]),
+        ("medium / low", str(n_med + n_low), ml_sub, T["accent_text"] if (n_med + n_low) else T["text"], T["accent"]),
+        ("projects", str(n_proj), "upstream oss", T["text"], None),
+    ]
+    tw = (W - 56) / 4
+    for i, (label, val, sub, val_col, dot_col) in enumerate(kpis):
+        x = 28 + i * tw
+        if i:
+            b.append(f'<rect x="{x:.1f}" y="66" width="1" height="90" fill="{T["line"]}"/>')
+        ix = x + (18 if i else 0)
+        if dot_col:
+            b.append(f'<rect x="{ix:.1f}" y="71" width="7" height="7" fill="{dot_col}"/>')
+            lx = ix + 14
+        else:
+            lx = ix
+        b.append(f'<text x="{lx:.1f}" y="78" class="m u" font-size="11" letter-spacing=".12em" fill="{T["faint"]}">{esc(label)}</text>')
+        b.append(f'<text x="{ix:.1f}" y="126" class="s arw" style="animation-delay:{.1 + i*.07:.2f}s" '
+                 f'font-size="40" font-weight="560" letter-spacing="-.03em" fill="{val_col}">{esc(val)}</text>')
+        b.append(f'<text x="{ix:.1f}" y="150" class="m" font-size="12" fill="{T["muted"]}">{esc(sub)}</text>')
+
+    # Severity distribution bar
+    by = 192
+    b.append(f'<text x="28" y="{by}" class="m u" font-size="11" letter-spacing=".12em" fill="{T["faint"]}">'
+             f'severity breakdown <tspan fill="{T["line_strong"]}">\u00b7</tspan> published ghsa / cve</text>')
+    segs = [
+        ("critical", n_crit, T["threat"], 1.0),
+        ("high", n_high, T["threat"], 0.78),
+        ("medium", n_med, T["accent"], 0.85),
+        ("low", n_low, T["line_strong"], 0.55),
+    ]
+    segs = [s for s in segs if s[1] > 0]
+    bx, bw = 28, W - 56
+    x = bx
+    denom = total or 1
+    for i, (sname, cnt, col, op) in enumerate(segs):
+        w = max(bw * (cnt / denom) - 2, 2)
+        b.append(f'<rect x="{x:.1f}" y="{by+12}" width="{w:.1f}" height="8" fill="{col}" fill-opacity="{op}" '
+                 f'class="gx" style="animation-delay:{.25 + i*.1:.2f}s"/>')
+        x += bw * (cnt / denom)
+
+    # Inline legend on right of severity heading
+    rx = W - 28
+    for sname, cnt, col, op in reversed(segs):
+        txt = f"{sname} {cnt}"
+        tw_l = MONO.width(txt.upper(), 10.5, ls=.1)
+        rx -= tw_l
+        b.append(f'<text x="{rx:.1f}" y="{by}" class="m u alg" style="animation-delay:.35s" font-size="10.5" '
+                 f'letter-spacing=".1em" fill="{T["muted"]}">{esc(txt)}</text>')
+        rx -= 13
+        b.append(f'<rect x="{rx:.1f}" y="{by-8}" width="8" height="8" fill="{col}" fill-opacity="{op}"/>')
+        rx -= 18
+
+    # Ledger header
+    hy = table_top - 16
+    b.append(f'<text x="28" y="{hy}" class="m u" font-size="10" letter-spacing=".12em" fill="{T["faint"]}">sev</text>'
+             f'<text x="94" y="{hy}" class="m u" font-size="10" letter-spacing=".12em" fill="{T["faint"]}">advisory</text>'
+             f'<text x="266" y="{hy}" class="m u" font-size="10" letter-spacing=".12em" fill="{T["faint"]}">project</text>'
+             f'<text x="478" y="{hy}" class="m u" font-size="10" letter-spacing=".12em" fill="{T["faint"]}">summary</text>'
+             f'<text x="{W-28}" y="{hy}" text-anchor="end" class="m u" font-size="10" letter-spacing=".12em" fill="{T["faint"]}">date</text>')
+    b.append(f'<rect x="28" y="{table_top-6}" width="{W-56}" height="1" fill="{T["line"]}"/>')
+
+    sev_style = {
+        "critical": ("CRIT", T["threat"], ".15", T["threat"], ".65", T["threat_text"]),
+        "high":     ("HIGH", T["threat"], ".12", T["threat"], ".50", T["threat_text"]),
+        "medium":   ("MED",  T["accent"], ".12", T["accent"], ".48", T["accent_text"]),
+        "low":      ("LOW",  T["surface"], "1",  T["line"],   "1",   T["faint"]),
+    }
+
+    for idx, a in enumerate(featured):
+        ry = table_top + idx * row_h
+        cy = ry + 22
+        delay = 0.25 + idx * 0.055
+        lab, bfill, bop, bstr, bsop, tcol = sev_style.get(a["severity"], sev_style["medium"])
+        adv_id = a.get("cve_id") or a["ghsa_id"]
+        proj = truncate(a["repo"], MONO, 11.5, 200)
+        summ = truncate(a["summary"].replace("`", ""), SANS, 12.5, 424)
+        dstr = dt.date.fromisoformat(a["published_at"][:10]).strftime("%d %b %y").lower() if a.get("published_at") else "-"
+
+        b.append(f'<g class="arw" style="animation-delay:{delay:.3f}s">')
+        b.append(f'<rect x="28.5" y="{ry+7.5}" width="49" height="19" fill="{bfill}" fill-opacity="{bop}" '
+                 f'stroke="{bstr}" stroke-opacity="{bsop}"/>')
+        b.append(f'<text x="53" y="{ry+20.5}" text-anchor="middle" class="m u" font-size="10" '
+                 f'letter-spacing=".1em" fill="{tcol}">{lab}</text>')
+        b.append(f'<text x="94" y="{cy}" class="m" font-size="11.5" fill="{T["text"]}">{esc(adv_id)}</text>')
+        b.append(f'<text x="266" y="{cy}" class="m" font-size="11.5" fill="{T["accent_text"]}">{esc(proj)}</text>')
+        b.append(f'<text x="478" y="{cy}" class="s" font-size="12.5" fill="{T["muted"]}">{esc(summ)}</text>')
+        b.append(f'<text x="{W-28}" y="{cy}" text-anchor="end" class="m u" font-size="10.5" '
+                 f'letter-spacing=".08em" fill="{T["faint"]}">{esc(dstr)}</text>')
+        b.append(f'<rect x="28" y="{ry+row_h}" width="{W-56}" height="1" fill="{T["line"]}" fill-opacity=".5"/>')
+        b.append("</g>")
+
+    fy = h - 16
+    extra = f"   \u00b7   +{more} more in ledger below" if more else ""
+    b.append(f'<text x="28" y="{fy}" class="m u" font-size="10.5" letter-spacing=".1em" fill="{T["faint"]}">'
+             f'coordinated disclosure   <tspan fill="{T["line_strong"]}">/</tspan>   published advisories only{esc(extra)}</text>')
+    b.append(f'<text x="{W-28}" y="{fy}" text-anchor="end" class="m u" font-size="10.5" letter-spacing=".1em" '
+             f'fill="{T["faint"]}">synced {esc(D["synced"])}</text>')
+
+    alt = (f"{total} published security advisories across {n_proj} projects "
+           f"({n_crit} critical, {n_high} high, {n_med} medium, {n_low} low)")
+    return svg_doc(W, h, "".join(b), alt, css)
+
+
 def footer(T: dict, D: dict) -> str:
     h = 130
     mid = W / 2
@@ -818,7 +1036,20 @@ def readme(D: dict) -> str:
                             f'{pic("card-" + p["repo"].lower(), p["repo"] + ": " + p["desc"], "49%")}</a>'
                             for p in ps[i:i + 2]))
         out.append("\n\n")
+    if D["advisories"]:
+        out += [pic("advisories", f'{len(D["advisories"])} published security advisories', "100%"), "\n\n"]
     out.append("</div>\n\n")
+    if D["advisories"]:
+        out.append(f"<details>\n<summary><sub>&nbsp;all {len(D['advisories'])} published advisories (verified links)</sub></summary>\n<br>\n\n"
+                   "| severity | advisory | project | summary | published |\n|---|---|---|---|---|\n")
+        for a in D["advisories"]:
+            sev = a["severity"].upper()
+            aid = f'{a["cve_id"]} / {a["ghsa_id"]}' if a.get("cve_id") else a["ghsa_id"]
+            link = f'[{aid}]({a["html_url"]})'
+            summ = a["summary"].replace("|", "\\|")
+            pub = a["published_at"][:10] if a.get("published_at") else "-"
+            out.append(f'| `{sev}` | {link} | `{a["repo"]}` | {summ} | {pub} |\n')
+        out.append("\n</details>\n\n")
     if CFG.get("more_repos"):
         out.append("<details>\n<summary><sub>&nbsp;more repositories</sub></summary>\n<br>\n\n| repo | what |\n|---|---|\n")
         for r, what in CFG["more_repos"]:
@@ -853,6 +1084,8 @@ def main() -> None:
         out[f"activity-{mode}"] = activity(T, D)
         out[f"work-{mode}"] = section(T, "05", "selected work",
                                       f"{D['n_public']} public repos · {D['stars']} stars")
+        if D["advisories"]:
+            out[f"advisories-{mode}"] = advisories_panel(T, D)
         out[f"footer-{mode}"] = footer(T, D)
         for i, p in enumerate(CFG["projects"]):
             out[f"card-{p['repo'].lower()}-{mode}"] = card(T, D, i, p)
