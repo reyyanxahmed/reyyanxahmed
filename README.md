@@ -12,20 +12,6 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/whoami-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/whoami-light.svg"><img alt="whoami" src="assets/whoami-dark.svg" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg"><img alt="stack" src="assets/stack-dark.svg" width="100%"></picture>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/telemetry-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/telemetry-light.svg"><img alt="github telemetry" src="assets/telemetry-dark.svg" width="100%"></picture>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/activity-light.svg"><img alt="contribution activity" src="assets/activity-dark.svg" width="100%"></picture>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/work-light.svg"><img alt="selected work" src="assets/work-dark.svg" width="100%"></picture>
-
-<a href="https://github.com/reyyanxahmed/cmdr"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-cmdr-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-cmdr-light.svg"><img alt="cmdr: Local-first, multi-agent AI coding in your terminal. Runs entirely on Ollama: no API keys, no cloud, nothing leaves your laptop." src="assets/card-cmdr-dark.svg" width="49%"></picture></a> <a href="https://github.com/reyyanxahmed/forge"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-forge-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-forge-light.svg"><img alt="forge: An autonomous agent that plans, writes and compiles native Android apps on the phone itself. 100% offline on LiteRT + Gemma." src="assets/card-forge-dark.svg" width="49%"></picture></a>
-
-<a href="https://github.com/reyyanxahmed/capa-rule-agent"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-capa-rule-agent-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-capa-rule-agent-light.svg"><img alt="capa-rule-agent: Turns capa-rules issues into validated detection rules: RAG over 650+ rules, Gemini, capa lint and a 5-layer quality gate." src="assets/card-capa-rule-agent-dark.svg" width="49%"></picture></a> <a href="https://github.com/reyyanxahmed/polymind-cli"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-polymind-cli-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-polymind-cli-light.svg"><img alt="polymind-cli: An LLM council in your terminal. Several models debate each other to reach a better-argued answer, in an interactive TUI." src="assets/card-polymind-cli-dark.svg" width="49%"></picture></a>
-
-<a href="https://github.com/reyyanxahmed/linkedin-profile-api"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-linkedin-profile-api-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-linkedin-profile-api-light.svg"><img alt="linkedin-profile-api: Profile URL in, structured JSON out, by calling LinkedIn&#x27;s internal endpoints directly. No browser anywhere in the stack." src="assets/card-linkedin-profile-api-dark.svg" width="49%"></picture></a> <a href="https://github.com/reyyanxahmed/SoloGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-sologpt-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-sologpt-light.svg"><img alt="SoloGPT: Ask questions of your own documents with a local LLM and Instructor embeddings. Fully offline: no data leaves the machine." src="assets/card-sologpt-dark.svg" width="49%"></picture></a>
-
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/advisories-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/advisories-light.svg"><img alt="16 published security advisories" src="assets/advisories-dark.svg" width="100%"></picture>
 
 </div>
@@ -54,6 +40,22 @@
 | `MEDIUM` | [GHSA-rfcv-gj96-cvwx](https://github.com/ether/etherpad/security/advisories/GHSA-rfcv-gj96-cvwx) | `ether/etherpad` | Open pad connections keep receiving group-pad text and chat after access is withdrawn | 2026-12-25 |
 
 </details>
+
+<div align="center">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/telemetry-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/telemetry-light.svg"><img alt="github telemetry" src="assets/telemetry-dark.svg" width="100%"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/activity-light.svg"><img alt="contribution activity" src="assets/activity-dark.svg" width="100%"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/work-light.svg"><img alt="selected work" src="assets/work-dark.svg" width="100%"></picture>
+
+<a href="https://github.com/reyyanxahmed/cmdr"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-cmdr-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-cmdr-light.svg"><img alt="cmdr: Local-first, multi-agent AI coding in your terminal. Runs entirely on Ollama: no API keys, no cloud, nothing leaves your laptop." src="assets/card-cmdr-dark.svg" width="49%"></picture></a> <a href="https://github.com/reyyanxahmed/forge"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-forge-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-forge-light.svg"><img alt="forge: An autonomous agent that plans, writes and compiles native Android apps on the phone itself. 100% offline on LiteRT + Gemma." src="assets/card-forge-dark.svg" width="49%"></picture></a>
+
+<a href="https://github.com/reyyanxahmed/capa-rule-agent"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-capa-rule-agent-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-capa-rule-agent-light.svg"><img alt="capa-rule-agent: Turns capa-rules issues into validated detection rules: RAG over 650+ rules, Gemini, capa lint and a 5-layer quality gate." src="assets/card-capa-rule-agent-dark.svg" width="49%"></picture></a> <a href="https://github.com/reyyanxahmed/polymind-cli"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-polymind-cli-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-polymind-cli-light.svg"><img alt="polymind-cli: An LLM council in your terminal. Several models debate each other to reach a better-argued answer, in an interactive TUI." src="assets/card-polymind-cli-dark.svg" width="49%"></picture></a>
+
+<a href="https://github.com/reyyanxahmed/linkedin-profile-api"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-linkedin-profile-api-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-linkedin-profile-api-light.svg"><img alt="linkedin-profile-api: Profile URL in, structured JSON out, by calling LinkedIn&#x27;s internal endpoints directly. No browser anywhere in the stack." src="assets/card-linkedin-profile-api-dark.svg" width="49%"></picture></a> <a href="https://github.com/reyyanxahmed/SoloGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-sologpt-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/card-sologpt-light.svg"><img alt="SoloGPT: Ask questions of your own documents with a local LLM and Instructor embeddings. Fully offline: no data leaves the machine." src="assets/card-sologpt-dark.svg" width="49%"></picture></a>
+
+</div>
 
 <details>
 <summary><sub>&nbsp;more repositories</sub></summary>

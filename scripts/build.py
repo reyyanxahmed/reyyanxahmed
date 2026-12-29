@@ -865,7 +865,7 @@ def advisories_panel(T: dict, D: dict) -> str:
 .arw{{animation:rise .45s {EASE} both}}
 .alg{{animation:fade .5s {EASE} both}}
 """
-    b = [panel_frame(W, h, T, "v", "06", "security advisories",
+    b = [panel_frame(W, h, T, "v", "02", "security advisories",
                      f"{total} published \u00b7 {n_proj} projects")]
 
     # 4-column KPI strip matching telemetry proportions
@@ -1026,7 +1026,21 @@ def readme(D: dict) -> str:
            pic("hero", f'{" ".join(CFG["name"])}: {CFG["eyebrow"]}. {CFG["tagline"]}', "100%"), "\n\n",
            " ".join(f'<a href="{esc(l["url"])}">{pic("link-" + l["label"], l["label"])}</a>' for l in CFG["links"]),
            "\n\n<br>\n\n"]
-    for name, alt in (("whoami", "whoami"), ("stack", "stack"), ("telemetry", "github telemetry"),
+    out += [pic("whoami", "whoami", "100%"), "\n\n"]
+    if D["advisories"]:
+        out += [pic("advisories", f'{len(D["advisories"])} published security advisories', "100%"), "\n\n",
+                "</div>\n\n",
+                f"<details>\n<summary><sub>&nbsp;all {len(D['advisories'])} published advisories (verified links)</sub></summary>\n<br>\n\n"
+                "| severity | advisory | project | summary | published |\n|---|---|---|---|---|\n"]
+        for a in D["advisories"]:
+            sev = a["severity"].upper()
+            aid = f'{a["cve_id"]} / {a["ghsa_id"]}' if a.get("cve_id") else a["ghsa_id"]
+            link = f'[{aid}]({a["html_url"]})'
+            summ = a["summary"].replace("|", "\\|")
+            pub = a["published_at"][:10] if a.get("published_at") else "-"
+            out.append(f'| `{sev}` | {link} | `{a["repo"]}` | {summ} | {pub} |\n')
+        out += ["\n</details>\n\n", '<div align="center">\n\n']
+    for name, alt in (("telemetry", "github telemetry"),
                       ("activity", "contribution activity"), ("work", "selected work")):
         out += [pic(name, alt, "100%"), "\n\n"]
     ps = CFG["projects"]
@@ -1036,20 +1050,7 @@ def readme(D: dict) -> str:
                             f'{pic("card-" + p["repo"].lower(), p["repo"] + ": " + p["desc"], "49%")}</a>'
                             for p in ps[i:i + 2]))
         out.append("\n\n")
-    if D["advisories"]:
-        out += [pic("advisories", f'{len(D["advisories"])} published security advisories', "100%"), "\n\n"]
     out.append("</div>\n\n")
-    if D["advisories"]:
-        out.append(f"<details>\n<summary><sub>&nbsp;all {len(D['advisories'])} published advisories (verified links)</sub></summary>\n<br>\n\n"
-                   "| severity | advisory | project | summary | published |\n|---|---|---|---|---|\n")
-        for a in D["advisories"]:
-            sev = a["severity"].upper()
-            aid = f'{a["cve_id"]} / {a["ghsa_id"]}' if a.get("cve_id") else a["ghsa_id"]
-            link = f'[{aid}]({a["html_url"]})'
-            summ = a["summary"].replace("|", "\\|")
-            pub = a["published_at"][:10] if a.get("published_at") else "-"
-            out.append(f'| `{sev}` | {link} | `{a["repo"]}` | {summ} | {pub} |\n')
-        out.append("\n</details>\n\n")
     if CFG.get("more_repos"):
         out.append("<details>\n<summary><sub>&nbsp;more repositories</sub></summary>\n<br>\n\n| repo | what |\n|---|---|\n")
         for r, what in CFG["more_repos"]:
@@ -1079,13 +1080,12 @@ def main() -> None:
     for mode, T in THEMES.items():
         out[f"hero-{mode}"] = hero(T, D)
         out[f"whoami-{mode}"] = whoami(T, D)
-        out[f"stack-{mode}"] = stack(T, D)
+        if D["advisories"]:
+            out[f"advisories-{mode}"] = advisories_panel(T, D)
         out[f"telemetry-{mode}"] = telemetry(T, D)
         out[f"activity-{mode}"] = activity(T, D)
         out[f"work-{mode}"] = section(T, "05", "selected work",
                                       f"{D['n_public']} public repos · {D['stars']} stars")
-        if D["advisories"]:
-            out[f"advisories-{mode}"] = advisories_panel(T, D)
         out[f"footer-{mode}"] = footer(T, D)
         for i, p in enumerate(CFG["projects"]):
             out[f"card-{p['repo'].lower()}-{mode}"] = card(T, D, i, p)
