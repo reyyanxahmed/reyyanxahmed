@@ -67,5 +67,10 @@
     "ether/etherpad"
   ],
 
+  "advisory_ids": [
+    ["authorizerdev/authorizer", "GHSA-97j3-rmgg-rq56"],
+    ["authorizerdev/authorizer", "GHSA-4p36-2hv9-r5f2"]
+  ],
+
   "exclude_languages": ["Jupyter Notebook", "HTML", "CSS", "Makefile", "Dockerfile", "Procfile"]
 }

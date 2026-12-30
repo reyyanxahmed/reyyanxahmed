@@ -12,12 +12,12 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/whoami-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/whoami-light.svg"><img alt="whoami" src="assets/whoami-dark.svg" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/advisories-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/advisories-light.svg"><img alt="16 published security advisories" src="assets/advisories-dark.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/advisories-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/advisories-light.svg"><img alt="18 published security advisories" src="assets/advisories-dark.svg" width="100%"></picture>
 
 </div>
 
 <details>
-<summary><sub>&nbsp;all 16 published advisories (verified links)</sub></summary>
+<summary><sub>&nbsp;all 18 published advisories (verified links)</sub></summary>
 <br>
 
 | severity | advisory | project | summary | published |
@@ -26,6 +26,8 @@
 | `HIGH` | [GHSA-f22x-f46x-q2fh](https://github.com/pdm-project/pdm/security/advisories/GHSA-f22x-f46x-q2fh) | `pdm-project/pdm` | pdm publish sends the CI's identity token to an address set in the project's pdm.toml (incomplete fix of GHSA-ch9h-xf9f-pghc) | 2026-12-29 |
 | `MEDIUM` | [GHSA-c75c-qrh9-99fm](https://github.com/authorizerdev/authorizer/security/advisories/GHSA-c75c-qrh9-99fm) | `authorizerdev/authorizer` | An authenticator app that was never confirmed still finishes a sign-in, after the owner has set up mailed codes | 2026-12-28 |
 | `MEDIUM` | [GHSA-7jhq-4vxp-8ghv](https://github.com/authorizerdev/authorizer/security/advisories/GHSA-7jhq-4vxp-8ghv) | `authorizerdev/authorizer` | /authorize ignores `resource` for access tokens in implicit and hybrid flows | 2026-12-28 |
+| `MEDIUM` | [GHSA-4p36-2hv9-r5f2](https://github.com/authorizerdev/authorizer/security/advisories/GHSA-4p36-2hv9-r5f2) | `authorizerdev/authorizer` | Password reset does not end sign-ins that are waiting for a second factor | 2026-12-28 |
+| `HIGH` | [GHSA-97j3-rmgg-rq56](https://github.com/authorizerdev/authorizer/security/advisories/GHSA-97j3-rmgg-rq56) | `authorizerdev/authorizer` | MFA bypass: an e-mail or SMS code from `resend_otp` is redeemable at `verify_otp` for a full token, skipping the password, an enrolled TOTP factor and `lock_mfa` | 2026-12-28 |
 | `HIGH` | [GHSA-m8f7-6rx7-qc56](https://github.com/authorizerdev/authorizer/security/advisories/GHSA-m8f7-6rx7-qc56) | `authorizerdev/authorizer` | Caller-chosen `state` and `nonce` of /authorize can overwrite internal state | 2026-12-28 |
 | `HIGH` | [GHSA-pc5c-ghwv-vqfw](https://github.com/authorizerdev/authorizer/security/advisories/GHSA-pc5c-ghwv-vqfw) | `authorizerdev/authorizer` | Unescaped `nonce` lets an application rebind its authorization code to another client | 2026-12-28 |
 | `HIGH` | [GHSA-pq5g-6m96-jm92](https://github.com/authorizerdev/authorizer/security/advisories/GHSA-pq5g-6m96-jm92) | `authorizerdev/authorizer` | Refreshing a token gives a self-registered application the user's browser session | 2026-12-28 |
